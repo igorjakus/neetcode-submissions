@@ -1,0 +1,51 @@
+from functools import cache
+
+class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.word = False
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+    
+    def add(self, word: str) -> None:
+        node = self.root
+        for c in word:
+            if c not in node.children:
+                node.children[c] = TrieNode()
+            node = node.children[c]
+        node.word = True
+
+    def search(self, word: str) -> bool:
+        node = self.root
+        for c in word:
+            if c not in node.children:
+                return False
+            node = node.children[c]
+        return node.word
+
+    def __contains__(self, word: str):
+        return self.search(word)
+
+
+class Solution:    
+    def wordBreak(self, s: str, wordDict: List[str]) -> bool:
+        trie = Trie()
+        for word in wordDict:
+            trie.add(word)
+
+        @cache
+        def rec(s: str):            
+            if s in trie:
+                return True
+            
+            for i in range(len(s)):
+                left_s = s[:i]
+                right_s = s[i:]
+                if rec(left_s) and rec(right_s):
+                    return True
+
+            return False
+
+        return rec(s)
